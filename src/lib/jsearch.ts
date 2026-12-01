@@ -1,4 +1,4 @@
-import type { JSearchJob, EmploymentType, Job } from '@/types';
+import type { DatePosted, JSearchJob, EmploymentType, Job } from '@/types';
 
 function withFallback(value: string | null | undefined, fallback: string): string {
     const cleaned = value?.trim();
@@ -11,10 +11,18 @@ function withFallback(value: string | null | undefined, fallback: string): strin
 }
 
 // Server-only JSearch call; maps API response to Job[] for the UI.
-export async function jsearch(query: string, employmentType: EmploymentType): Promise<Job[]> {
+export async function jsearch(
+    query: string,
+    employmentType: EmploymentType,
+    datePosted: DatePosted = 'all',
+): Promise<Job[]> {
     let url = `https://jsearch.p.rapidapi.com/search-v2?query=${encodeURIComponent(query)}&page=1&num_pages=1&country=us`;
     if (employmentType !== 'all') {
         url += `&employment_types=${employmentType}`;
+    }
+    // JSearch date_posted: all | today | 3days | week | month — omit when all.
+    if (datePosted !== 'all') {
+        url += `&date_posted=${datePosted}`;
     }
 
     try {

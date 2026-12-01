@@ -28,6 +28,9 @@ export interface AIAnalysis {
 
 export type EmploymentType = 'all' | 'FULLTIME' | 'PARTTIME' | 'CONTRACTOR' | 'INTERN';
 
+// JSearch date_posted allowlist (UI: all time / past day / week / month).
+export type DatePosted = 'all' | 'today' | 'week' | 'month';
+
 export interface RecentSearch {
     role: string;
     city: string;

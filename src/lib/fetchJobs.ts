@@ -1,8 +1,15 @@
 import type { Job, AIAnalysis } from '@/types';
 
 // Browser helper: GET /api/jobs (server calls JSearch).
-export const searchJobs = async (query: string, employmentType: string): Promise<Job[]> => {
-    const url = `/api/jobs?query=${encodeURIComponent(query)}&employmentType=${encodeURIComponent(employmentType)}`;
+export const searchJobs = async (
+    query: string,
+    employmentType: string,
+    datePosted: string = 'all',
+): Promise<Job[]> => {
+    const url =
+        `/api/jobs?query=${encodeURIComponent(query)}` +
+        `&employmentType=${encodeURIComponent(employmentType)}` +
+        `&datePosted=${encodeURIComponent(datePosted)}`;
     const response = await fetch(url);
     if (!response.ok) {
         throw new Error('Failed to search jobs');
