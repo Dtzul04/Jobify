@@ -5,10 +5,18 @@ type HeaderProps = {
     onSearch: (query: string, typeOverride?: string) => void;
     employmentType: string;
     onEmploymentTypeChange: (value: string) => void;
-}
+    datePosted: string;
+    onDatePostedChange: (value: string) => void;
+};
 
 // Home header layout: branding, SearchBar, and FilterPanel (props from page.tsx).
-export default function Header({ onSearch, employmentType, onEmploymentTypeChange }: HeaderProps) {
+export default function Header({
+    onSearch,
+    employmentType,
+    onEmploymentTypeChange,
+    datePosted,
+    onDatePostedChange,
+}: HeaderProps) {
     return (
         <header className="flex flex-col gap-5 px-4 py-6 text-text md:px-8 md:py-10 lg:flex-row lg:items-center lg:gap-8">
             <div className="shrink-0 min-w-0 lg:max-w-xs">
@@ -25,8 +33,13 @@ export default function Header({ onSearch, employmentType, onEmploymentTypeChang
                 />
             </div>
             <div className="w-full lg:w-auto lg:shrink-0">
-                <FilterPanel value={employmentType} onChange={onEmploymentTypeChange} />
+                <FilterPanel
+                    employmentType={employmentType}
+                    onEmploymentTypeChange={onEmploymentTypeChange}
+                    datePosted={datePosted}
+                    onDatePostedChange={onDatePostedChange}
+                />
             </div>
         </header>
-    )
+    );
 }

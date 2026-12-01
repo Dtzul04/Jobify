@@ -13,6 +13,8 @@ const MAX_COMPARE = 3;
 // Home page: owns search state, calls /api/jobs via fetchJobs and passes data to Header + JobList.
 export default function Home() {
     const [employmentType, setEmploymentType] = useState('all');
+    // Date window for JSearch date_posted; applied on Search with employment type.
+    const [datePosted, setDatePosted] = useState('all');
     const [jobs, setJobs] = useState<Job[]>([]);
     const [hasSearched, setHasSearched] = useState(false);
     // Selected jobs for side-by-side compare (bounded list).
@@ -34,7 +36,7 @@ export default function Home() {
         setSelectedJobs([]);
         setCompareMessage("");
         run(async () => {
-            setJobs(await searchJobs(query, type))
+            setJobs(await searchJobs(query, type, datePosted));
         });
     }
 
@@ -63,6 +65,8 @@ export default function Home() {
                 onSearch={onSearch}
                 employmentType={employmentType}
                 onEmploymentTypeChange={setEmploymentType}
+                datePosted={datePosted}
+                onDatePostedChange={setDatePosted}
             />
 
             {compareMessage && (
