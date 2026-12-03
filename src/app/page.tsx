@@ -4,7 +4,7 @@ import Header from "@/components/Header";
 import JobList from "@/components/JobList";
 import CompareView from "@/components/CompareView";
 import type { Job } from "@/types";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { searchJobs } from "@/lib/fetchJobs";
 import { useAsync } from "@/hooks/useAsync";
 
@@ -21,6 +21,9 @@ export default function Home() {
     const [selectedJobs, setSelectedJobs] = useState<Job[]>([]);
     const { loading, failed, run } = useAsync();
     const [compareMessage, setCompareMessage] = useState("");
+    // useRef (not useState): tracks the latest search id without re-rendering. After await,
+    // compare mySearch to .current so a slow older search cannot call setJobs over a newer one.
+    const searchGenerationRef = useRef(0);
 
     // Header/SearchBar call this with a query like "Nurse in Dallas".
     // Optional typeOverride: used when restoring a recent search in the same click
@@ -30,13 +33,19 @@ export default function Home() {
         if (typeOverride !== undefined) {
             setEmploymentType(typeOverride);
         }
+        // This search's id; next onSearch bumps searchGenerationRef.current again.
+        const mySearch = ++searchGenerationRef.current;
         // false until first search — JobList uses this for the empty prompt.
         setHasSearched(true);
         setJobs([]);
         setSelectedJobs([]);
         setCompareMessage("");
         run(async () => {
-            setJobs(await searchJobs(query, type, datePosted));
+            const nextJobs = await searchJobs(query, type, datePosted);
+            // Skip setJobs if the user already started a newer search while this one was in flight.
+            if (mySearch === searchGenerationRef.current) {
+                setJobs(nextJobs);
+            }
         });
     }
 
